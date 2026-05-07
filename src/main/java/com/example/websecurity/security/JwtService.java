@@ -56,19 +56,27 @@ public class JwtService {
     }
 
     private Claims extractAllClaims(String token) {
-        try {
-            String[] parts = token.split("\\.");
-            String payloadJson = new String(Base64.getDecoder().decode(parts[1]));
-
-            ObjectMapper mapper = new ObjectMapper();
-            Map<String, Object> map = mapper.readValue(payloadJson, Map.class);
-
-            return Jwts.claims(map);
-
-        } catch (Exception e) {
-            throw new RuntimeException("Invalid token");
-        }
+        return Jwts.parserBuilder()
+                .setSigningKey(getSignInKey())
+                .build()
+                .parseClaimsJws(token)
+                .getBody();
     }
+
+    // private Claims extractAllClaims(String token) {
+    //     try {
+    //         String[] parts = token.split("\\.");
+    //         String payloadJson = new String(Base64.getDecoder().decode(parts[1]));
+
+    //         ObjectMapper mapper = new ObjectMapper();
+    //         Map<String, Object> map = mapper.readValue(payloadJson, Map.class);
+
+    //         return Jwts.claims(map);
+
+    //     } catch (Exception e) {
+    //         throw new RuntimeException("Invalid token");
+    //     }
+    // }
 
     private Key getSignInKey() {
         byte[] keyBytes = Decoders.BASE64.decode(secretKey);
